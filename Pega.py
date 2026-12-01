@@ -130,5 +130,5 @@ def main():
         print(f"\n{NEON_RED}[!] Exiting...{RESET}")
         sys.exit()
 
-if name == "main":
+if __name__ == "__main__":
     main()
