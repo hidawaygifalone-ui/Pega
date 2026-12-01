@@ -3,132 +3,159 @@ import sys
 import time
 import random
 
-# Kode warna ANSI
-RESET = "\033[0m"
-BOLD = "\033[1m"
-NEON_GREEN = "\033[38;5;46m"
-NEON_CYAN = "\033[38;5;51m"
-NEON_RED = "\033[38;5;196m"
-WHITE = "\033[97m"
-GREY = "\033[90m"
+# Coba import colorama untuk warna di Windows
+try:
+    from colorama import init, Fore, Style
+    init()
+except ImportError:
+    print("[-] Library 'colorama' belum diinstall. Jalankan: pip install colorama")
+    sys.exit()
 
-# ASCII Art Naga (Braille) dari user
-ASCII_ART = r"""
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣦⣤⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣿⣿⣿⣿⣿⣶⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣴⣶⣿⣦⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⣠⣄⠀⠀⠀⠀⠀⠀⠀⠀⠹⢿⣿⣿⣿⣿⣿⣷⣤⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣤⣾⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⢾⣿⣿⣿⣶⣦⡀⠀⠀⠀⠀⠀⠀⠉⠙⠿⣿⣿⣿⣿⣿⣷⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣰⣾⣿⣿⣿⠿⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⢀⣠⣠⡀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠈⢿⣿⣿⣿⣿⣿⣦⡀⠀⠀⠀⠀⠀⠀⠀⠈⠹⢿⣿⣿⣿⣿⣿⣦⣄⡀⣀⢀⣤⣴⣾⣿⣿⣿⣿⠏⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣴⣿⣿⣿⡗⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠈⠙⠿⣿⣿⣿⣿⣿⣷⣄⠀⠀⠀⠀⠀⠀⠀⠀⠉⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡟⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣴⣾⣿⣿⡿⠋⠁⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⢿⣿⣿⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⣿⣿⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢻⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡀⠀⠀⠀⠀⠀⠀⠀⣿⣿⣿⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢘⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⣸⣿⣿⠿⠿⠻⠟⠛⠛⠛⠛⠿⠿⠿⠿⣿⢿⡿⠃⠀⠀⠀⠀⠀⠀⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢻⣿⣿⣿⣿⣦⣄⣠⣴⣾⣿⣿⣃⣀⣄⣠⡀⠀⠀⠀⠀⣀⣴⣀⣠⢇⣞⣶⣤⣀⣀⠀⣀⣀⣴⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠛⠿⠿⠟⠿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡧⠂⠄⢺⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠟⠛⠛⠛⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⡁⢈⣹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠄⠀⢺⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡀⣀⣀⣤⣤⣶⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣇⠂⠀⣹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣄⡀⣀⢀⣀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠸⣿⣷⣦⡀⠀⠀⠀⢀⣠⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡧⡀⠄⣹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣤⠀⠀⠀⠀⠀⢠⣼⣷⢆
-⠈⢿⣿⣿⣿⣦⣤⣴⣾⣿⣿⣿⡿⠿⠿⢿⠿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡷⡁⠂⣽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠿⠿⠿⠿⢿⣿⣿⣿⣦⣄⣠⣾⣿⣿⡟⠊
-⠀⠘⠿⣿⣿⣿⣿⣿⣿⣿⠿⠋⠀⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡷⠁⠐⣸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠘⢻⣿⣿⣿⣿⣿⡟⠃⠀⠀
-⠀⠀⠀⠈⠹⢿⣿⣿⣿⠋⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣟⠠⠀⢽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠿⠛⠃⠁⠀⠀⠀
-⠀⠀⠀⠀⠀⠈⠉⠉⠁⠀⠀⠀⠀⢀⣠⣴⣶⣶⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡗⠂⠈⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣤⣀⣠⣤⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣏⠡⠐⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⡿⠟⠻⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⣳⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢨⣿⣿⣿⡇⠀⠀⠀⠙⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠛⠛⠀⠀⢻⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀⠘⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡟⠀⠀⠀⠀⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⡷⠀⠀⠀⠀⠀⠙⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠁⠀⠀⠀⠀⠀⢸⣿⣿⣿⡃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣿⣿⣿⣿⡟⠀⠀⠀⠀⠀⠀⠀⠈⠙⠿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠟⠁⠀⠀⠀⠀⠀⠀⠀⠸⣿⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⢠⣴⣾⣿⣿⡿⠟⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠉⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠻⣿⣿⣿⣿⣧⣤⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢀⣴⣿⣿⣿⡿⠏⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠿⣿⣿⣿⣶⡀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠾⠿⠿⠟⠡⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠻⠿⣿⠗⠀⠀⠀⠀⠀
+# Warna Custom
+C_GREEN = Fore.GREEN
+C_CYAN = Fore.CYAN
+C_RED = Fore.RED
+C_YELLOW = Fore.YELLOW
+C_BLUE = Fore.BLUE
+C_RESET = Style.RESET_ALL
+
+# ASCII Art dari lu
+ASCII_ART = """
+⠀⠀⠀⠀⠘⢌⢆⢡⠀⢡⠀⠀⠀⠀⢸⠀⢸⠀⠀⠀⠰⡘⣅⡆⢡⢸⠸⣰⠀⠇⠈⠜⡌⠊⢆⠀⠀⠀⡆⠇⢠⠃⠈⡄⠁⡇⠇⢱⢸⡀⡆⡅⢈⢠⠃⠎⢰⢙⡜⢡⠊⢠⡸⠀⠀⠀⠀⠀⠀⣠⠞⣡⠚⠀⠀⡠⠀⠡
+⠀⠀⠀⠀⠀⠈⢎⠖⡄⠀⡆⠀⠀⠀⠀⡇⠸⡄⠀⠀⠀⢣⢱⠸⢰⠀⡇⠋⣆⠱⡀⠰⠘⡘⡌⠆⠀⠀⠁⢰⣹⢸⠀⡇⠀⡆⡇⢸⢸⢁⠄⡇⢸⡌⡸⠠⢣⡏⢠⠃⠀⡄⠃⠀⠀⠀⠀⠀⡔⡡⠊⢸⠀⡠⢊⠄⠊⡠
+⠀⠀⠀⠀⠀⠀⠈⠶⡱⡀⠸⡀⠀⠀⠀⢹⠀⢧⠀⠀⠀⠀⡎⡇⢟⢿⠁⠀⠘⡄⠱⡀⢣⠁⢰⢘⠀⠀⢸⠸⡅⡎⢠⠁⣄⢣⠁⡎⣸⢸⢀⠀⣾⢠⡧⡱⡻⠀⡎⠀⡰⠘⠀⠀⠀⠀⢀⠞⡜⠀⠀⣰⠋⠰⠃⠤⢊⡠
+⡱⡀⠀⠀⠀⠀⠀⢠⢣⢃⠀⢃⠀⠀⠀⠀⡆⠈⡆⠀⠀⠀⢁⡾⡘⢸⠀⠀⢸⠘⢄⢡⡈⡴⠈⡦⠀⠀⡀⢸⣰⢹⠈⢰⡌⠎⠰⢡⡓⡎⡨⢰⠹⢸⠔⢀⠇⠸⠀⠠⢁⠃⠀⠀⠀⠀⠎⡜⠀⢀⠔⣡⢊⠴⠋⠴⠋⠀
+⡑⡜⢄⠀⠀⠀⠀⠈⡜⡌⡀⠘⡀⠀⠀⠀⡹⡄⠘⢄⠀⠀⠠⢃⠇⡎⡄⠀⠈⢢⠈⡆⢣⢟⠀⡗⠀⠀⡇⢸⡍⣎⢂⡟⡌⢀⠆⣮⠣⢠⠃⡧⡇⡏⠀⡜⠀⡆⠠⢣⠃⠀⠀⠀⠀⡸⡸⠀⢠⠎⠜⡸⢋⡠⠊⠀⠀⠀
+⡌⢎⢦⠢⡀⠀⠀⠀⢱⢁⢳⠀⠣⡀⠀⠀⢰⢹⢆⠈⢲⡄⢠⢸⠘⢱⡘⣣⠀⠀⢣⠠⣨⢘⢰⢈⠀⠀⠁⡄⡾⡌⠸⡰⢠⠎⣔⢃⠆⠎⣰⢡⡇⣇⠞⢀⠞⡐⡡⠃⠀⠀⠀⠀⢰⠃⠃⢀⢂⣎⢊⣴⠃⠀⠀⢀⠤⠚
+⠈⡌⢆⠑⢌⠢⡀⠀⠀⠣⢌⣆⠀⠑⡄⠀⠀⢣⢂⢷⡘⠘⣤⡈⡆⡌⡷⠈⠣⡀⣸⠀⢸⢘⡎⡀⠀⢠⠀⠇⣽⠀⡇⡧⠆⡜⣆⢎⠰⢠⡏⢣⢁⠁⡠⢃⢎⠌⠀⠀⠀⠀⠀⠀⡎⡸⢀⠎⡜⣡⠂⡘⡀⢀⡔⠁⢀⡤
+⠀⠈⢆⢢⡀⠑⢌⠒⢄⠀⢎⢎⢆⠀⠈⢯⢂⠀⠣⠪⣏⠢⡀⢣⢡⣰⡘⣧⣠⣹⡇⠉⢹⠰⢡⠉⠉⠉⠼⢠⠭⠮⠭⡝⢰⡝⡀⢸⠣⢎⡧⢋⣩⢌⡱⡲⠁⠀⠀⠀⠀⠀⠀⢀⢁⡇⡜⡸⡰⠁⢀⢃⢧⠋⠀⡴⠃⠀
+⡢⣀⠀⠳⣍⢄⠀⠙⠢⣉⠚⠲⢿⡓⠒⠁⡘⣄⠀⠑⠜⢕⣌⢺⡦⢇⠱⢹⠒⠁⠙⢢⠈⡁⡎⠀⠀⠰⡇⡸⣀⣀⠸⣑⡺⡰⢠⠎⡠⠙⣰⠇⡎⢄⠽⢱⡔⠉⠁⠆⠀⠀⠀⢸⢸⢀⢠⢳⠁⠀⠈⣼⠇⢀⡞⠀⠀⠀
+⠈⠓⣕⣄⠈⠣⣕⠢⡀⠀⠉⠀⠲⡛⡁⢣⠀⠈⠢⡀⠀⠑⢝⣍⡣⣢⡑⠡⠱⡀⠀⢨⠀⠄⡁⠰⠁⣿⠀⡇⡇⢸⠰⢾⠳⠃⣿⠉⠤⢼⢳⢜⠕⢹⣸⠎⠑⢤⡤⠆⠀⠀⠀⡆⡆⡎⢎⡇⠀⢠⢓⡏⠀⡞⠀⠀⠀⠀
+⠀⠀⠈⠓⢕⠠⣈⠓⢍⡢⣄⠀⠀⠈⠪⡂⢝⢄⠀⠈⠳⣄⠀⢰⢝⣾⠳⣸⢡⢃⠀⠰⢰⢁⠏⣰⠀⣏⠒⠓⡇⢸⠌⠇⠘⡄⡷⢤⢞⠿⠛⣇⢂⠎⠁⠑⢢⠎⡇⠀⠀⠀⠀⡇⠟⡔⡜⠀⠠⢣⢺⠁⢸⠁⠀⠀⠀⠀
+⠵⣂⢤⡀⠀⠉⠐⠩⠔⣓⢦⣑⢦⡀⠀⠈⠐⢩⣗⢄⡀⠀⠁⢸⠈⡮⡡⡎⢿⡘⣧⡞⢄⠐⠂⠐⠀⠋⢄⡠⠃⠜⠃⠭⠴⠑⠜⢧⡇⠀⠂⢰⠁⠀⠀⡔⡇⠀⡧⠤⣀⠀⡰⢋⣌⠜⠀⡔⡡⠁⡎⠀⡆⠀⠀⠀⠀⠀
+⠀⠈⠑⢮⡢⡀⠀⠀⠀⠀⠑⠨⠢⡙⢦⡀⢠⠏⢸⡛⢽⠀⣀⡎⠀⠈⠓⠀⣽⠯⠥⠃⠀⢱⠤⠚⣉⣉⣉⣉⣉⣉⡙⠒⢄⠀⠀⢀⠊⠀⠁⠈⠓⠀⢺⢆⠇⢸⡇⠀⡼⢪⢴⠏⡇⡠⢊⠔⠀⡼⠀⣰⠁⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠙⠔⣄⠀⠀⠀⠀⠀⠑⠨⡢⣙⢬⣟⠀⣧⠀⢀⡤⢿⠉⠉⠉⣉⣉⣉⣉⡉⠉⢹⠜⠒⠚⠙⠛⠛⠛⠛⠋⠛⠒⠻⣍⠋⠙⠉⠋⡛⠙⣋⢋⠉⠛⢦⡿⡀⣸⠞⣡⢾⡁⠯⠂⠁⠀⡜⠁⢰⠃⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠈⢎⢆⠀⠀⠀⠀⠀⠀⠉⢪⠏⠈⣗⣚⠲⡎⡤⠘⠛⠛⠟⠚⠛⠛⢛⠋⠉⠋⠍⣉⣉⣉⣉⣉⣉⣉⣉⣉⡩⠝⠉⡏⠉⠉⢉⣏⣉⣯⣭⡉⡗⠚⡗⠋⠣⣞⠕⢺⠠⠀⠀⡠⠊⠀⡠⠃⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠈⢪⠢⡀⠀⠀⠀⠀⠀⣸⣾⢼⡃⣤⠀⡇⡅⠀⠀⠀⠀⠐⠷⠂⠀⠈⠒⠀⣀⠀⠀⠀⢰⡆⠀⠀⠀⡀⠄⠊⠀⠀⠀⠈⠉⠉⠉⠉⠀⡇⠀⡇⠀⢰⠈⡧⣼⡀⠖⠋⠀⣠⠞⠁⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠑⠬⣢⠄⠀⣀⢼⢹⣿⠏⡆⠿⠀⡷⠧⠤⠤⢤⣄⢰⡇⢸⡆⣿⠀⡇⠀⠁⠢⣄⢸⡇⢀⠄⠈⠀⠰⣷⣄⠀⠀⢀⣴⠟⠀⠀⠀⡁⠀⡇⠀⢸⠀⡇⣿⠀⡄⠤⠊⠁⠀⠀⠀⠀⠀⠀⠀⢀⡠⠊
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠉⢹⡸⡀⠀⡇⠀⠀⣇⠀⠀⠀⠀⢸⢸⡇⣸⡇⣿⣀⡇⢀⡀⢈⣷⢸⡇⢸⠀⠀⠀⠀⠈⠻⣷⣴⡟⠁⠀⠀⠀⠀⡄⠀⣇⠀⢘⡆⡧⡿⢸⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠊⢀⠔
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡇⡄⠀⡆⠀⠀⣿⠀⠀⠀⠀⢸⢸⡟⢻⡟⢿⠛⡇⠘⠋⢨⡷⢀⡀⢸⠀⠀⠀⠀⢀⣴⠟⠻⣷⣄⠀⠀⠀⠀⡅⠀⡏⢃⢨⡟⡵⡓⠳⡀⠀⠀⠀⠀⠀⠀⠀⠀⡴⠃⢠⠎⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠳⡇⠀⡦⠤⣀⣏⡟⢄⠀⠁⠀⢸⡇⢸⡇⢸⠀⣿⠀⠀⡠⠛⢸⣧⠸⡀⠀⠀⠸⠟⠁⠀⠀⠈⠻⠗⢀⣴⠟⢹⢹⡃⢼⠾⠒⣡⣧⠀⣷⣠⠤⣄⠀⢀⡠⠔⠋⠀⡠⠃⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣄⡇⠀⠀⣿⡇⠀⠳⣆⠀⠈⠃⠈⠁⠈⠀⠉⠀⠀⡇⢀⣘⣧⡀⠀⢄⠀⠀⠀⡆⠀⠀⠀⢀⡴⠟⠀⠀⢸⢸⡅⣮⡷⠬⢧⡞⠀⡏⡇⠀⢸⠁⠀⠀⣀⠤⠊⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡴⢳⠒⢲⣿⣇⠀⠀⠈⢦⣀⣸⢀⣀⣸⣀⣲⣤⡤⣿⠗⠒⠒⠚⣿⢤⣵⡀⠀⡇⠀⣠⡪⠋⠀⡖⠚⠒⣻⢸⠆⢻⢱⣬⡔⡇⠀⡗⠧⠤⠼⠒⠉⠉⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢦⢧⠢⢏⣻⡄⠨⣍⡙⠛⠒⡟⡲⠶⢖⠁⠈⣿⣡⠞⠁⢘⠀⠀⠂⠈⠢⣑⣍⠉⠉⢹⡆⠉⡉⠉⠉⢽⣹⠿⠞⠁⣎⣡⣀⡋⠁⣼⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡟⠈⠀⠀⠀⠉⡷⣶⢷⣖⠚⠚⠓⡒⠈⠉⠉⠁⠄⠰⣀⠀⡀⠀⠀⣀⡒⢄⠈⠉⠉⠉⡉⠛⠻⢿⡿⣏⡉⠀⠐⢟⣆⠀⠈⠉⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣷⠀⠀⢀⡠⣺⢶⠃⠀⢹⠀⠀⠠⠀⠄⠀⢀⠀⠀⠈⠉⠙⠂⠐⠋⠉⠁⠀⠀⠀⢠⠋⠈⢁⠒⢼⠁⠀⠉⠳⢢⢌⡪⣂⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢑⣷⢶⣋⡠⢊⡌⠀⢀⠘⣇⠀⠀⡀⠀⠀⠀⡀⡠⠀⠆⠀⠁⠀⠄⢀⠀⠀⠀⢀⠀⢑⠢⢆⡀⣸⡀⠀⠀⠀⠀⠀⠙⢏⢦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡠⠔⠋⠈⠉⠒⠚⠁⢀⠐⠁⠀⢹⣀⠀⠐⡀⠀⠀⢈⣠⠤⢦⣀⣂⣐⣀⣀⣀⡁⠀⠀⠂⡌⠀⠀⣸⡁⠈⠂⢄⠀⠀⠀⠀⠈⡜⡊⢒⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⠖⠉⠈⠀⠀⠀⠀⠀⠀⡰⠁⠀⠀⡠⢺⠓⣅⠀⠃⠀⣠⠔⣉⠶⢁⣀⣀⣀⣀⣀⠀⠈⠉⠁⠀⠰⠀⠀⡴⢻⠈⠒⢄⠀⠁⡀⠀⠀⠀⢇⠁⠘⢄⠑⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠜⠁⠀⠀⠀⠀⠀⠀⠀⠀⡘⠀⠀⢀⠜⠀⣼⠀⠈⢣⡠⠊⡠⠘⠁⠀⠀⠀⠉⠈⠀⠀⠀⠀⠀⠀⠀⣰⠜⠀⢸⡄⠀⠀⠑⡀⠘⠄⠀⠸⡜⠀⠀⠀⠉⠁⠙⢆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⣀⠎⠊⠀⠀⠀⠀⠀⠀⠀⠀⢠⠁⡠⠂⡎⠀⣽⠹⠀⠀⣾⡦⢎⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⠜⠁⢠⢋⣿⢹⡄⠀⠀⠐⠀⡈⢖⡝⠀⠀⠀⠀⠀⠀⠀⠑⢱⡀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⢀⡠⠔⢺⠋⠂⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⡐⠀⠐⠀⢬⠹⡀⠣⡀⠀⠄⠈⠳⣄⠐⠨⠄⠃⠂⠀⠀⠁⠘⢚⠔⠁⠀⠁⡆⣳⢭⢟⣟⣒⠒⡒⠭⠒⠁⠘⢄⠀⠀⠀⠀⠀⠀⠀⠐⡹⡓⢤⣀⠀⠀⠀⠀⠀
+⢀⠤⠤⠚⠁⠔⣨⠇⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡰⠁⠀⠀⡘⡾⠀⢳⢄⠈⠢⣔⡀⠀⠀⠙⠲⠦⢦⡥⣤⠤⠵⠊⠁⠀⠀⣀⡤⠚⡠⠊⠎⢸⢇⠀⠀⠀⠀⠀⠀⠀⠡⡀⠀⠀⠀⠀⠀⠀⠀⠹⡂⠭⡙⠲⢤⣀⠀
+⠕⠀⠉⠀⠀⡰⠣⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠐⠁⠀⠀⠀⣼⠁⡇⠀⢢⡑⠄⠀⠈⡏⠒⠢⠤⣄⣀⣀⣀⡠⠤⠤⠖⠚⠉⢀⠔⠊⢀⠞⠂⡎⢸⡀⠀⠀⠀⠀⠀⠀⠀⠈⠄⠀⠀⠀⠀⠀⠀⠐⠝⡄⠱⡀⠊⠆⠙
+⠀⠀⠀⠀⣰⠓⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⠁⠀⠀⠀⢐⡇⠐⢳⠀⢀⠈⠢⣀⠀⡁⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⠤⠔⠊⠀⠀⠐⣡⠊⡼⠁⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠺⡄⠀⠀⠈⠀
+⠀⠀⠀⢰⠣⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⢁⡄⡀⠀⠀⣾⠀⠀⢊⢧⠀⠱⡀⠀⠉⢃⠒⠒⠤⠤⣀⣀⠁⠀⠀⠀⠀⠀⠀⠀⢀⠔⠁⡰⡑⠀⠀⢻⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡘⡄⠀⠀⢂
+⠀⠀⢠⠣⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⣀⠴⠋⠈⢮⣀⠀⢘⠀⠀⠀⠠⠳⡀⠈⠐⢄⡎⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠔⠁⢀⠜⡁⠀⠀⠀⢸⠀⠀⠀⠀⠀⠀⠀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠐⡱⠀⠀⠈
+⠀⠀⠘⣄⣂⠤⠤⠤⠤⢀⣀⣠⠤⠗⠊⠁⠀⠀⠀⠀⣹⠝⡦⠀⠀⠀⠀⠀⠙⢆⠀⠀⠉⠁⠢⠤⣀⣀⣀⡀⠀⢀⡠⠐⠈⠁⣠⢔⠁⠈⠀⠀⠀⠀⢸⡀⠀⢀⠠⣠⠴⠓⠒⠒⠛⠛⠓⠲⠦⠤⣤⣀⣐⣠⣌⡇⠀⠀
+⠀⠀⠀⠀⠈⠉⠉⠉⠉⠉⠁⠀⠀⠀⠀⠀⢀⡠⠔⠞⠁⠈⠰⠀⠀⠀⠀⠀⠀⠀⠠⡑⢆⠀⠀⠀⠀⠀⠀⠀⠀⠈⠁⠀⢠⠖⠍⠀⠁⠀⠀⠀⠀⠀⠀⢸⠋⢄⢷⡉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⠔⠪⠁⠊⠀⠀⠀⠀⠐⠀⠀⠀⠀⠀⠀⠀⠈⢠⠑⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⠁⠀⠀⠈⠓⢤⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 """
 
 def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')
 
-def get_lolcat_colors():
-    # List warna neon terang (256 color ANSI)
-    return [
-        "\033[38;5;196m", "\033[38;5;202m", "\033[38;5;208m", "\033[38;5;214m",
-        "\033[38;5;220m", "\033[38;5;226m", "\033[38;5;190m", "\033[38;5;154m",
-        "\033[38;5;118m", "\033[38;5;82m",  "\033[38;5;46m",  "\033[38;5;47m",
-        "\033[38;5;51m",  "\033[38;5;45m",  "\033[38;5;39m",  "\033[38;5;33m",
-        "\033[38;5;27m",  "\033[38;5;21m",  "\033[38;5;57m",  "\033[38;5;93m",
-        "\033[38;5;129m", "\033[38;5;165m", "\033[38;5;201m", "\033[38;5;200m"
+def loading_fake(text):
+    print(f"\n{C_YELLOW}[*] {text}{C_RESET}")
+    for _ in range(3):
+        for char in "|/-\\":
+            sys.stdout.write(f"\r{C_CYAN}[{char}] Menghubungkan ke server...{C_RESET}")
+            sys.stdout.flush()
+            time.sleep(0.1)
+    print(f"\n{C_RED}[!] Akses Ditolak. Firewall mendeteksi aktivitas mencurigakan!{C_RESET}")
+    time.sleep(1.5)
+
+def main_menu():
+    clear_screen()
+    
+    # Header Banner
+    print(f"\n{C_YELLOW}====================================================={C_RESET}")
+    print(f"{C_RED}             [!] HIDDEN CONTENT / SPOILER [!]{C_RESET}")
+    print(f"{C_YELLOW}====================================================={C_RESET}\n")
+    
+    print(f"{C_CYAN}? ADSPHISHING - ULTIMATE PHISHING TOOLKIT ?{C_RESET}\n")
+    
+    # ASCII Art
+    print(f"{C_CYAN}{ASCII_ART}{C_RESET}")
+    
+    # Title & Author
+    print(f"{C_GREEN}  OTP BYPASS PHISHING TOOL  {C_RED}[v 2.0]{C_RESET}")
+    print(f"{C_YELLOW}  [ Follow on github : https://github.com/MrzoneCipherGhost77 ]{C_RESET}\n")
+    
+    # Fake Loading Bar
+    print(f"{C_CYAN}[{C_YELLOW}===================={C_RED}>>{C_CYAN}]{C_RESET}")
+    print(f"        {C_GREEN}Author : MrzoneCipherGhost77{C_RESET}")
+    print(f"{C_CYAN}[{C_YELLOW}===================={C_RED}>>{C_CYAN}]{C_RESET}\n")
+    
+    print(f"{C_RED}Oke Jont Select Any Option :{C_RESET}\n")
+
+    # Menu Options (Pajangan)
+    menus = [
+        "[01] Tiktok", "[02] Facebook-TFQ", "[03] Instagram-TFQ", "[04] Twitter-TFQ", 
+        "[05] OLA-TFQ", "[06] Google-TFQ", "[07] Apple-TFQ", "[08] Microsoft-TFQ", 
+        "[09] 3D-Secure", "[10] IndoHome-Followers", "[11] IndoHome-TFQ", "[12] WhatsApp-TFQ",
+        "[13] Telegram-TFQ", "[14] PayPal-TFQ", "[15] Netflix-TFQ", "[16] Steam-TFQ", 
+        "[17] Twitter-TFQ", "[18] Flipkart-TFQ", "[19] WordPress", "[20] SnapChat-TFQ", 
+        "[21] ProtonMail-TFQ", "[22] StackOverflow", "[23] Twitch-TFQ", "[24] Ajio-TFQ", 
+        "[25] CryptoCurrency", "[26] Bank-TFQ", "[27] Pinterest", "[99] Exit"
     ]
 
-def print_lolcat(art):
-    """Print art with randomized Lolcat colors"""
-    colors = get_lolcat_colors()
-    for line in art.split('\n'):
-        colored_line = ""
-        for char in line:
-            if char == " ":
-                colored_line += " "
+    # Print menu in 4 columns
+    for i in range(0, len(menus), 4):
+        row = menus[i:i+4]
+        print(f"  {C_CYAN}".join(f"{item:<25}" for item in row))
+    
+    print(f"\n{C_RED}[ + ]==================================================[ + ]{C_RESET}")
+
+def run_tool():
+    while True:
+        main_menu()
+        pilihan = input(f"{C_YELLOW}  [ ? ] What You Want to Choose : {C_RESET}")
+        
+        if pilihan == '99':
+            print(f"\n{C_RED}[!] Keluar dari sistem... Sampai jumpa, Ghost!{C_RESET}")
+            time.sleep(1)
+            sys.exit()
+        elif pilihan in [str(i).zfill(2) for i in range(1, 28)]:
+            # Simulasi Fake Hacking
+            clear_screen()
+            print(f"\n{C_RED}=== MEMULAI MODUL EKSPLOITASI ==={C_RESET}")
+            
+            if pilihan == '01':
+                loading_fake("Membuka celah keamanan TikTok")
+                print(f"{C_GREEN}[+] Server TikTok berhasil di-bypass!{C_RESET}")
+                time.sleep(0.5)
+                print(f"{C_CYAN}[*] Live Cyber: Memantau CCTV publik... (Fake){C_RESET}")
+            elif pilihan == '02':
+                loading_fake("Mencuri session token Facebook")
+                print(f"{C_GREEN}[+] Token ditemukan: FAKE_TOKEN_12345XYZ{C_RESET}")
+                time.sleep(0.5)
+            elif pilihan == '26':
+                loading_fake("Menyusup ke sistem Bank")
+                print(f"{C_RED}[!] ACCESS DENIED! Sistem Bank terlalu aman.{C_RESET}")
             else:
-                colored_line += random.choice(colors) + char
-        print(colored_line + RESET)
-
-def animate_lolcat(art, cycles=4, delay=0.1):
-    """Animasi teks berkedip neon"""
-    for _ in range(cycles):
-        clear_screen()
-        print_lolcat(art)
-        print(f"{GREY}{' ' * 90}v2.0{RESET}")
-        time.sleep(delay)
-
-def print_info():
-    # Hanya Author yang tersisa
-    print(f"\n{NEON_GREEN}[+]{RESET} {WHITE}Coded By: {BOLD}{NEON_CYAN}MrzoneCipherGhost77{RESET}")
-    print(f"{NEON_GREEN}[+]{RESET}{GREY}----------------------------------------------------------------------------{RESET}")
-
-def print_menu():
-    menu_items = [
-        ("AstraNMap", "Security scanner used to find hosts and services on a computer network"),
-        ("EvilURL", "Generate unicode evil domains for IDN Homograph Attack and detect them"),
-        ("OSIF", "Open Source Information Facebook"),
-        ("Weeman", "HTTP server for phishing in python"),
-        ("MaxSubdoFinder", "Tool for Discovering Subdomain"),
-        ("Easymap", "Nmap Shortcut"),
-        ("Trape", "People tracker on the Internet OSINT"),
-        ("Red Hawk", "Information Gathering, Vulnerability Scanning and Crawling"),
-        ("LittleBrother", "Information gathering (OSINT) on a person (EU)"),
-        ("Seeker", "Accurately Locate Smartphones and GPS"),
-        ("ReconDog", "Reconnaissance Swiss Army Knife"),
-        ("D-Tech", "Pentesting the Modern Web"),
-        ("Exit System", ""),
-        ("Back To MainMenu", "")
-    ]
-
-    for i, (name, desc) in enumerate(menu_items, 1):
-        num = f"[{i:02d}]"
-        line = f"{NEON_GREEN}{num}{RESET} >> {NEON_CYAN}{name:<18}{RESET} - {GREY}{desc}{RESET}"
-        print(line)
-
-def main():
-    clear_screen()
-    
-    # Jalankan animasi kilau (4 kali putaran)
-    animate_lolcat(ASCII_ART, cycles=4, delay=0.15)
-    
-    # Tampilan final (statis tapi tetap warna-warni)
-    clear_screen()
-    print_lolcat(ASCII_ART)
-    print(f"{GREY}{' ' * 90}v2.0{RESET}")
-    
-    print_info()
-    print_menu()
-    
-    print(f"\n{NEON_GREEN}Information: {RESET}", end="")
-    try:
-        choice = input()
-        print(f"\n{NEON_GREEN}[*] Selected option: {choice}{RESET}")
-    except KeyboardInterrupt:
-        print(f"\n{NEON_RED}[!] Exiting...{RESET}")
-        sys.exit()
+                loading_fake("Menjalankan script Python")
+                print(f"{C_CYAN}[*] Live CCTV: Menghubungkan ke kamera jalan raya...{C_RESET}")
+                print(f"{C_GREEN}[+] Gambar berhasil dimuat (Simulasi){C_RESET}")
+            
+            input(f"\n{C_YELLOW}Tekan Enter untuk kembali ke menu...{C_RESET}")
+        else:
+            print(f"\n{C_RED}[!] Pilihan tidak valid! Pilih angka yang ada di menu.{C_RESET}")
+            time.sleep(1)
 
 if __name__ == "__main__":
-    main()
+    try:
+        run_tool()
+    except KeyboardInterrupt:
+        print(f"\n\n{C_RED}[!] Program dihentikan paksa oleh user.{C_RESET}")
+        sys.exit()
